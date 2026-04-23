@@ -8,7 +8,7 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] !== 'authenticated') {
     exit();
 }
 
-$kandidat_id = $_GET['kandidat_id'] ?? null;
+$kandidat_id = $_REQUEST['kandidat_id'] ?? null;
 // IMPORTANT: Make sure your login script sets $_SESSION['voter_id'] when the student logs in!
 $voter_id = $_SESSION['voter_id'] ?? null; 
 
@@ -39,8 +39,11 @@ if ($kandidat_id && $voter_id) {
         }
 
         // 4. LOCK THE VOTE INTO THE VAULT
-        $stmt_vote = $pdo->prepare("INSERT INTO suara (voter_id, sesi_id, kandidat_id) VALUES (?, ?, ?)");
-        $stmt_vote->execute([$voter_id, $sesi_id, $kandidat_id]);
+        $impresi = $_POST['impresi'] ?? 'average';
+        $opini = $_POST['opini'] ?? '';
+
+        $stmt_vote = $pdo->prepare("INSERT INTO suara (voter_id, sesi_id, kandidat_id, impresi, opini) VALUES (?, ?, ?, ?, ?)");
+        $stmt_vote->execute([$voter_id, $sesi_id, $kandidat_id, $impresi, $opini]);
 
         // 5. SUCCESS! Send to confirmation screen
         header("Location: vote_success.php?status=success");

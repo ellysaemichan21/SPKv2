@@ -146,10 +146,9 @@ require_once 'header2.php';
                             Eksplorasi Data
                         </button>
 
-                        <button 
-                            onclick="confirmVote('<?php echo $kan['id']; ?>', '<?php echo addslashes($kan['nama_kandidat']); ?>')" 
-                            class="w-full py-5 rounded-2xl bg-slate-900 text-white font-bold text-[11px] uppercase tracking-[0.5em] hover:bg-blue-600 transition-all shadow-xl hover:shadow-blue-200">
-                            Otorisasi Suara
+                        <button type="button" onclick="openImpressionModal(<?php echo $kan['id']; ?>, '<?php echo addslashes($kan['nama_kandidat']); ?>')" 
+                            class="w-full py-4 bg-blue-600 text-white rounded-xl font-bold font-mono text-[10px] uppercase tracking-widest hover:bg-blue-500 transition-all">
+                            Pilih Kandidat
                         </button>
                     </div>
 
@@ -216,32 +215,7 @@ require_once 'header2.php';
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-// VOTE CONFIRMATION
-function confirmVote(kandidat_id, name) {
-    // If the modal is open, close it first so SweetAlert takes center stage
-    closeFullDossier(); 
-
-    Swal.fire({
-        title: 'OTORISASI SUARA',
-        html: `<p class="text-xs text-slate-500 uppercase tracking-widest font-mono">
-                Konfirmasi suara untuk <b>${name}</b>. Pilihan bersifat permanen.
-               </p>`,
-        icon: 'info',
-        showCancelButton: true,
-        confirmButtonColor: '#0f172a',
-        confirmButtonText: 'KUNCI PILIHAN',
-        cancelButtonText: '<span class="text-slate-400 font-bold uppercase tracking-widest text-[10px]">BATAL</span>',
-        customClass: {
-            popup: 'rounded-[3rem] p-12 border border-slate-100 shadow-2xl',
-            title: 'font-oswald text-3xl uppercase tracking-tighter text-slate-900',
-            confirmButton: 'rounded-full px-10 py-4 font-bold uppercase text-[10px] tracking-widest shadow-xl bg-blue-600 hover:bg-blue-700'
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = "proses_vote.php?kandidat_id=" + kandidat_id;
-        }
-    })
-}
+// VOTE CONFIRMATION / IMPRESSION MODAL (Removed old SweetAlert version)
 
 // FULL DOSSIER MODAL LOGIC
 function openFullDossier(id, name, tagline) {
@@ -271,8 +245,8 @@ function openFullDossier(id, name, tagline) {
 
     // 4. Update the Vote Button inside the Modal
     const modalBtn = document.getElementById('modal_vote_btn');
-    // We pass the parameters back to confirmVote() with quotes
-    modalBtn.setAttribute('onclick', `confirmVote('${id}', '${name}')`);
+    // We pass the parameters back to openImpressionModal() with quotes
+    modalBtn.setAttribute('onclick', `openImpressionModal('${id}', '${name}')`);
 
     // 5. Animate the Modal In
     const modal = document.getElementById('dossier_modal');
@@ -306,5 +280,268 @@ function closeFullDossier() {
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 </style>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SAW EVALUATION MODAL — Multi-Criteria Decision Support    -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="impressionModal" class="fixed inset-0 z-[60] flex items-center justify-center hidden bg-black/85 backdrop-blur-md p-4">
+    <div class="bg-slate-950 border border-white/10 w-full max-w-xl rounded-[2rem] shadow-2xl shadow-blue-900/20 transform transition-all duration-300 scale-95 opacity-0 max-h-[95vh] overflow-y-auto custom-scrollbar-dark" id="modalContent">
+        
+        <!-- Modal Header -->
+        <div class="sticky top-0 z-10 bg-slate-950/95 backdrop-blur-md px-8 pt-8 pb-5 border-b border-white/5">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="font-oswald text-2xl uppercase text-white tracking-wider">SAW <span class="text-blue-400 italic">Evaluation.</span></h2>
+                    <p class="font-mono text-[9px] text-slate-500 uppercase tracking-[0.3em] mt-1">Multi-Criteria Decision Support</p>
+                </div>
+                <button type="button" onclick="closeImpressionModal()" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:bg-white/10 transition-all flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <form action="process_vote.php" method="POST" id="voteForm" class="px-8 pb-8">
+            <input type="hidden" name="kandidat_id" id="modal_kandidat_id" value="">
+            
+            <!-- Target Info -->
+            <div class="my-6 p-4 bg-blue-500/5 border border-blue-500/20 rounded-xl">
+                <p class="font-mono text-[10px] text-slate-500 uppercase tracking-widest">Evaluating Target:</p>
+                <p id="modal_kandidat_name" class="font-oswald text-xl text-white uppercase tracking-tight mt-1"></p>
+            </div>
+
+            <!-- Weight Legend -->
+            <div class="mb-6 p-4 bg-white/[0.02] border border-white/5 rounded-xl">
+                <p class="font-mono text-[9px] text-slate-500 uppercase tracking-widest mb-3">SAW Weight Distribution</p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded-md font-mono text-[9px] text-blue-400">C1: 30%</span>
+                    <span class="px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded-md font-mono text-[9px] text-blue-400">C2: 25%</span>
+                    <span class="px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded-md font-mono text-[9px] text-blue-400">C3: 20%</span>
+                    <span class="px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded-md font-mono text-[9px] text-blue-400">C4: 15%</span>
+                    <span class="px-2 py-1 bg-blue-500/10 border border-blue-500/20 rounded-md font-mono text-[9px] text-blue-400">C5: 10%</span>
+                </div>
+            </div>
+
+            <!-- Criteria Grid -->
+            <div class="space-y-4 mb-8">
+
+                <!-- C1: Visi & Misi -->
+                <div class="group p-4 bg-white/[0.03] border border-white/5 rounded-xl hover:border-blue-500/30 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center justify-center font-mono text-[10px] text-blue-400 font-bold">C1</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Visi & Misi</p>
+                                <p class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">Vision & Mission Clarity</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 bg-blue-600/20 text-blue-400 rounded font-mono text-[9px] font-bold">30%</span>
+                    </div>
+                    <select name="c1" required class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 text-white text-sm font-mono outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all appearance-none cursor-pointer saw-select">
+                        <option value="" disabled selected class="text-slate-500">— Pilih Penilaian —</option>
+                        <option value="5">5 — Sangat Baik</option>
+                        <option value="4">4 — Baik</option>
+                        <option value="3">3 — Cukup</option>
+                        <option value="2">2 — Kurang</option>
+                        <option value="1">1 — Sangat Kurang</option>
+                    </select>
+                </div>
+
+                <!-- C2: Kepemimpinan -->
+                <div class="group p-4 bg-white/[0.03] border border-white/5 rounded-xl hover:border-blue-500/30 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center justify-center font-mono text-[10px] text-blue-400 font-bold">C2</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Kepemimpinan</p>
+                                <p class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">Leadership Quality</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 bg-blue-600/20 text-blue-400 rounded font-mono text-[9px] font-bold">25%</span>
+                    </div>
+                    <select name="c2" required class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 text-white text-sm font-mono outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all appearance-none cursor-pointer saw-select">
+                        <option value="" disabled selected class="text-slate-500">— Pilih Penilaian —</option>
+                        <option value="5">5 — Sangat Baik</option>
+                        <option value="4">4 — Baik</option>
+                        <option value="3">3 — Cukup</option>
+                        <option value="2">2 — Kurang</option>
+                        <option value="1">1 — Sangat Kurang</option>
+                    </select>
+                </div>
+
+                <!-- C3: Integritas -->
+                <div class="group p-4 bg-white/[0.03] border border-white/5 rounded-xl hover:border-blue-500/30 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center justify-center font-mono text-[10px] text-blue-400 font-bold">C3</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Integritas</p>
+                                <p class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">Integrity & Honesty</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 bg-blue-600/20 text-blue-400 rounded font-mono text-[9px] font-bold">20%</span>
+                    </div>
+                    <select name="c3" required class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 text-white text-sm font-mono outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all appearance-none cursor-pointer saw-select">
+                        <option value="" disabled selected class="text-slate-500">— Pilih Penilaian —</option>
+                        <option value="5">5 — Sangat Baik</option>
+                        <option value="4">4 — Baik</option>
+                        <option value="3">3 — Cukup</option>
+                        <option value="2">2 — Kurang</option>
+                        <option value="1">1 — Sangat Kurang</option>
+                    </select>
+                </div>
+
+                <!-- C4: Komunikasi -->
+                <div class="group p-4 bg-white/[0.03] border border-white/5 rounded-xl hover:border-blue-500/30 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center justify-center font-mono text-[10px] text-blue-400 font-bold">C4</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Komunikasi</p>
+                                <p class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">Communication Skills</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 bg-blue-600/20 text-blue-400 rounded font-mono text-[9px] font-bold">15%</span>
+                    </div>
+                    <select name="c4" required class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 text-white text-sm font-mono outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all appearance-none cursor-pointer saw-select">
+                        <option value="" disabled selected class="text-slate-500">— Pilih Penilaian —</option>
+                        <option value="5">5 — Sangat Baik</option>
+                        <option value="4">4 — Baik</option>
+                        <option value="3">3 — Cukup</option>
+                        <option value="2">2 — Kurang</option>
+                        <option value="1">1 — Sangat Kurang</option>
+                    </select>
+                </div>
+
+                <!-- C5: Pengalaman Organisasi -->
+                <div class="group p-4 bg-white/[0.03] border border-white/5 rounded-xl hover:border-blue-500/30 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center justify-center font-mono text-[10px] text-blue-400 font-bold">C5</div>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Pengalaman Organisasi</p>
+                                <p class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">Organizational Experience</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 bg-blue-600/20 text-blue-400 rounded font-mono text-[9px] font-bold">10%</span>
+                    </div>
+                    <select name="c5" required class="w-full bg-slate-900 border border-white/10 rounded-lg px-4 py-3 text-white text-sm font-mono outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all appearance-none cursor-pointer saw-select">
+                        <option value="" disabled selected class="text-slate-500">— Pilih Penilaian —</option>
+                        <option value="5">5 — Sangat Baik</option>
+                        <option value="4">4 — Baik</option>
+                        <option value="3">3 — Cukup</option>
+                        <option value="2">2 — Kurang</option>
+                        <option value="1">1 — Sangat Kurang</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Live Score Preview -->
+            <div class="mb-6 p-4 bg-slate-900 border border-white/10 rounded-xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-mono text-[9px] text-slate-500 uppercase tracking-widest">Estimated SAW Score</p>
+                        <p class="font-mono text-[9px] text-slate-600 mt-0.5">Formula: Σ (Ci / 5) × Wi</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="liveScore" class="font-oswald text-3xl text-blue-400 tabular-nums">0.00</span>
+                        <span class="font-mono text-[10px] text-slate-500 ml-1">/ 100</span>
+                    </div>
+                </div>
+                <div class="mt-3 w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                    <div id="liveScoreBar" class="h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="sawSubmitBtn" class="w-full py-5 bg-blue-600 text-white rounded-xl font-bold font-mono text-[11px] uppercase tracking-widest hover:bg-blue-500 transition-all shadow-[0_0_30px_rgba(37,99,235,0.3)] hover:shadow-[0_0_40px_rgba(37,99,235,0.5)] hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none" disabled>
+                <span class="flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    Submit SAW Evaluation
+                </span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Dark scrollbar for SAW modal */
+    .custom-scrollbar-dark::-webkit-scrollbar { width: 5px; }
+    .custom-scrollbar-dark::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar-dark::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    .custom-scrollbar-dark::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+    /* Custom dropdown arrow for SAW selects */
+    .saw-select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px;
+        padding-right: 40px;
+    }
+    .saw-select option { background: #0f172a; color: #f1f5f9; padding: 8px; }
+</style>
+
+<script>
+function openImpressionModal(id, name) {
+    const modal = document.getElementById('impressionModal');
+    const content = document.getElementById('modalContent');
+    
+    // Inject the specific candidate data into the form
+    document.getElementById('modal_kandidat_id').value = id;
+    document.getElementById('modal_kandidat_name').innerText = name;
+    
+    // Reset all selects
+    document.querySelectorAll('#voteForm select').forEach(s => s.selectedIndex = 0);
+    updateLiveScore();
+    
+    // Close the dossier modal if open
+    closeFullDossier();
+
+    // Animate opening
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+    }, 10);
+}
+
+function closeImpressionModal() {
+    const modal = document.getElementById('impressionModal');
+    const content = document.getElementById('modalContent');
+    
+    // Animate closing
+    content.classList.remove('scale-100', 'opacity-100');
+    content.classList.add('scale-95', 'opacity-0');
+    setTimeout(() => { modal.classList.add('hidden'); }, 200);
+}
+
+// ─── LIVE SAW SCORE CALCULATOR ──────────────────────────────
+function updateLiveScore() {
+    const weights = { c1: 30, c2: 25, c3: 20, c4: 15, c5: 10 };
+    const maxVal = 5;
+    let total = 0;
+    let allFilled = true;
+
+    for (const [key, weight] of Object.entries(weights)) {
+        const select = document.querySelector(`select[name="${key}"]`);
+        const val = parseInt(select?.value) || 0;
+        if (!val) allFilled = false;
+        total += (val / maxVal) * weight;
+    }
+
+    // Update the display
+    document.getElementById('liveScore').textContent = total.toFixed(2);
+    document.getElementById('liveScoreBar').style.width = total + '%';
+
+    // Enable/disable submit based on whether all criteria are filled
+    const submitBtn = document.getElementById('sawSubmitBtn');
+    submitBtn.disabled = !allFilled;
+}
+
+// Attach event listeners to all SAW selects
+document.querySelectorAll('#voteForm select').forEach(select => {
+    select.addEventListener('change', updateLiveScore);
+});
+</script>
 
 <?php require_once 'footer2.php'; ?>
