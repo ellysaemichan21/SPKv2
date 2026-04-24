@@ -12,41 +12,41 @@
                         <span class="font-black text-2xl tracking-tighter uppercase text-white">VOTE.HUB</span>
                     </a>
                     <p class="text-slate-400 text-sm leading-relaxed mb-8 max-w-sm">
-                        Infrastruktur demokrasi digital terdesentralisasi. Kami membangun ekosistem pemilihan yang aman, transparan, dan tidak dapat dimanipulasi untuk institusi masa depan.
+                        <?php echo __t('footer_tagline'); ?>
                     </p>
                     <div class="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 text-[10px] uppercase tracking-[0.2em] font-bold text-slate-300">
                         <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                        All Systems Operational
+                        <?php echo __t('footer_systems_ok'); ?>
                     </div>
                 </div>
 
                 <div>
-                    <h4 class="text-white font-bold text-[10px] tracking-[0.2em] uppercase mb-6">Infrastruktur</h4>
+                    <h4 class="text-white font-bold text-[10px] tracking-[0.2em] uppercase mb-6"><?php echo __t('footer_infra'); ?></h4>
                     <ul class="space-y-4 text-sm text-slate-500 font-medium">
-                        <li><a href="#" class="hover:text-white transition-colors">Network Status</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Protokol Enkripsi</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Arsitektur Node</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Audit Log Publik</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_net_status'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_encryption'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_node_arch'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_audit_log'); ?></a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="text-white font-bold text-[10px] tracking-[0.2em] uppercase mb-6">Sumber Daya</h4>
+                    <h4 class="text-white font-bold text-[10px] tracking-[0.2em] uppercase mb-6"><?php echo __t('footer_resources'); ?></h4>
                     <ul class="space-y-4 text-sm text-slate-500 font-medium">
-                        <li><a href="panduan.php" class="hover:text-white transition-colors">Panduan Pengguna</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Dokumentasi API</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Pusat Bantuan</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Laporkan Bug</a></li>
+                        <li><a href="panduan.php" class="hover:text-white transition-colors"><?php echo __t('footer_user_guide'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_api_doc'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_help'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_bug'); ?></a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="text-white font-bold text-[10px] tracking-[0.2em] uppercase mb-6">Legalitas</h4>
+                    <h4 class="text-white font-bold text-[10px] tracking-[0.2em] uppercase mb-6"><?php echo __t('footer_legal'); ?></h4>
                     <ul class="space-y-4 text-sm text-slate-500 font-medium">
-                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Pakta Integritas</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Kepatuhan Data</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_privacy'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_tos'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_integrity'); ?></a></li>
+                        <li><a href="#" class="hover:text-white transition-colors"><?php echo __t('footer_compliance'); ?></a></li>
                     </ul>
                 </div>
 
@@ -54,20 +54,20 @@
 
             <div class="border-y border-white/10 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
                 <div>
-                    <h4 class="text-white font-bold text-sm uppercase tracking-widest mb-2">Dapatkan Pembaruan Sistem</h4>
-                    <p class="text-slate-500 text-xs">Berlangganan untuk menerima notifikasi hasil pemilihan dan update server.</p>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-widest mb-2"><?php echo __t('footer_updates'); ?></h4>
+                    <p class="text-slate-500 text-xs"><?php echo __t('footer_sub_desc'); ?></p>
                 </div>
                 <form class="flex w-full md:w-auto gap-2">
-                    <input type="email" placeholder="Alamat Email Akses" class="bg-white/5 border border-white/10 text-white px-6 py-3 text-sm focus:outline-none focus:border-brand-500 min-w-[250px] font-mono placeholder:text-slate-600">
+                    <input type="email" placeholder="<?php echo __t('footer_email_ph'); ?>" class="bg-white/5 border border-white/10 text-white px-6 py-3 text-sm focus:outline-none focus:border-brand-500 min-w-[250px] font-mono placeholder:text-slate-600">
                     <button type="submit" class="bg-white text-black px-6 py-3 font-bold text-[10px] tracking-[0.2em] uppercase hover:bg-slate-200 transition-colors">
-                        Subscribe
+                        <?php echo __t('footer_subscribe'); ?>
                     </button>
                 </form>
             </div>
 
             <div class="pt-10 flex flex-col md:flex-row justify-between items-center gap-6">
                 <div class="text-slate-600 text-[10px] font-mono uppercase tracking-[0.1em]">
-                    &copy; <?php echo date('Y'); ?> VOTE.HUB CORE TECHNOLOGIES. ALL RIGHTS RESERVED.
+                    <?php echo sprintf(__t('footer_copyright'), date('Y')); ?>
                 </div>
                 
                 <div class="flex items-center gap-6 text-slate-500">

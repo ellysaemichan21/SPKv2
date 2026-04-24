@@ -1,13 +1,19 @@
 <?php
 // header.php
+require_once __DIR__ . '/lang.php';
 ?>
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="<?php echo current_lang(); ?>" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VOTE.HUB | Demokrasi Digital</title>
+    <title>Polaris Vote System</title>
+    <link rel="icon" type="image/png" sizes="any" href="/spk/LOGOSPK.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/spk/LOGOSPK.png">
     
+    <meta name="description" content="VOTE.HUB — Platform pemungutan suara digital terverifikasi berbasis SAW.">
+    <meta name="theme-color" content="#0ea5e9">
+    <link rel="manifest" href="/spk/manifest.json">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -26,177 +32,238 @@
     </script>
     
     <script>
-        // Theme initialization (System/Light/Dark) to prevent FOUC
-        // Stored in localStorage `vh_theme_preference` as: 'system' | 'light' | 'dark'
+        // Theme initialization (Light/Dark only) — prevent FOUC
         (function () {
             const KEY = 'vh_theme_preference';
-
-            function getSystemTheme() {
-                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            try {
+                const saved = localStorage.getItem(KEY);
+                const isDark = saved ? saved === 'dark' : true; // default: dark
+                document.documentElement.classList.toggle('dark', isDark);
+            } catch (_) {
+                document.documentElement.classList.add('dark');
             }
-
-            function getSavedPreference() {
-                try {
-                    const pref = localStorage.getItem(KEY);
-                    if (pref === 'system' || pref === 'light' || pref === 'dark') return pref;
-                    // Back-compat with older key `theme` (light/dark only)
-                    const legacy = localStorage.getItem('theme');
-                    if (legacy === 'light' || legacy === 'dark') return legacy;
-                } catch (_) {}
-                return 'system';
-            }
-
-            const pref = getSavedPreference();
-            const actual = pref === 'system' ? getSystemTheme() : pref;
-            document.documentElement.classList.toggle('dark', actual === 'dark');
         })();
     </script>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Oswald:wght@300;500;700&family=Space+Mono&display=swap" rel="stylesheet">
     
     <style>
         body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .font-oswald { font-family: 'Oswald', sans-serif; }
+        .font-mono-spaced { font-family: 'Space Mono', monospace; }
+
+        .bg-dot-pattern {
+            background-image: radial-gradient(#e2e8f0 1.5px, transparent 1.5px);
+            background-size: 32px 32px;
+        }
         
         /* Reveal Animations */
-        .reveal-up { opacity: 0; transform: translateY(40px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
-        .reveal-left { opacity: 0; transform: translateX(-40px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
-        .reveal-right { opacity: 0; transform: translateX(40px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-up    { opacity: 0; transform: translateY(40px);  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-left  { opacity: 0; transform: translateX(-40px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-right { opacity: 0; transform: translateX(40px);  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-below { opacity: 0; transform: translateY(30px);  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-pop   { opacity: 0; transform: translateY(20px);  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
         .reveal-active { opacity: 1; transform: translate(0, 0); }
         .delay-100 { transition-delay: 100ms; }
         .delay-200 { transition-delay: 200ms; }
 
-        /* Custom Hover Underline for Nav Links */
+        /* Nav link hover underline */
         .nav-link { position: relative; }
         .nav-link::after {
-            content: ''; position: absolute; width: 0; height: 1px; bottom: -4px; left: 0;
-            background-color: currentColor; transition: width 0.3s ease;
+            content: ''; position: absolute; width: 0; height: 1px;
+            bottom: -4px; left: 0; background-color: currentColor;
+            transition: width 0.3s ease;
         }
         .nav-link:hover::after { width: 100%; }
+
+        /* Language switcher pill */
+        .lang-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 5px 12px; border-radius: 999px; font-size: 10px;
+            font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase;
+            transition: all 0.25s ease; cursor: pointer; border: 1px solid transparent;
+        }
+        .lang-pill:hover { transform: translateY(-1px); }
+        .lang-pill-active {
+            background: #0ea5e9; color: #fff; border-color: #0ea5e9;
+        }
+        .lang-pill-inactive {
+            background: transparent; color: #64748b;
+            border-color: #e2e8f0;
+        }
+        .dark .lang-pill-inactive {
+            color: #94a3b8; border-color: rgba(255,255,255,0.12);
+        }
+        .dark .lang-pill-inactive:hover {
+            border-color: rgba(255,255,255,0.3); color: #fff;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white antialiased selection:bg-brand-500 selection:text-white transition-colors duration-500">
 
+    <!-- ═══════════════════════════════════════
+         LOADING SCREEN
+    ═══════════════════════════════════════ -->
+    <div id="spk-loader" style="
+        position: fixed; inset: 0; z-index: 99999;
+        background: #000;
+        display: flex; align-items: center; justify-content: center;
+        transition: opacity 0.8s ease, visibility 0.8s ease;
+    ">
+        <video id="spk-loader-video"
+            autoplay muted playsinline
+            style="max-width:100%; max-height:100%; width:100%; height:100%; object-fit:cover;"
+        >
+            <source src="/spk/LOGOSPK.mp4" type="video/mp4">
+        </video>
+    </div>
+    <script>
+        (function () {
+            var loader = document.getElementById('spk-loader');
+            var vid    = document.getElementById('spk-loader-video');
+            var SESSION_KEY = 'spk_intro_seen';
+
+            function hideLoader(instant) {
+                if (instant) {
+                    // No transition — remove immediately so there is zero flicker
+                    loader.remove();
+                    return;
+                }
+                loader.style.opacity    = '0';
+                loader.style.visibility = 'hidden';
+                setTimeout(function () { loader.remove(); }, 900);
+            }
+
+            // ── Already seen this session? Skip immediately ──
+            try {
+                if (sessionStorage.getItem(SESSION_KEY)) {
+                    hideLoader(true);   // instant, no video at all
+                    return;
+                }
+            } catch (_) {}
+
+            // ── First visit: play the video, then mark session ──
+            function onVideoFinished() {
+                try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) {}
+                hideLoader(false);  // smooth fade-out
+            }
+
+            vid.addEventListener('ended', onVideoFinished);
+
+            // Safety fallback: hide after 8 s even if video stalls
+            var fallback = setTimeout(onVideoFinished, 8000);
+
+            // If video can't load at all, dismiss instantly & mark session
+            vid.addEventListener('error', function () {
+                clearTimeout(fallback);
+                try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) {}
+                hideLoader(true);
+            });
+        })();
+    </script>
+
     <script>
         document.addEventListener("DOMContentLoaded", function() {
+            // --- Reveal Observer ---
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add("reveal-active"); });
             }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
-            document.querySelectorAll(".reveal-up, .reveal-left, .reveal-right").forEach((el) => observer.observe(el));
+            document.querySelectorAll(".reveal-up, .reveal-left, .reveal-right, .reveal-below, .reveal-pop").forEach((el) => observer.observe(el));
 
-            // Smart Navbar Scroll Effect
+            // --- Smart Navbar Scroll ---
             const navbar = document.getElementById('smart-navbar');
             window.addEventListener('scroll', () => {
                 if (window.scrollY > 50) {
                     navbar.classList.remove('py-8', 'bg-transparent');
-                    navbar.classList.add('py-4', 'bg-white/90', 'dark:bg-black/90', 'backdrop-blur-md', 'border-b', 'border-slate-200', 'dark:border-white/10', 'shadow-sm', 'dark:shadow-none');
+                    navbar.classList.add('py-4', 'bg-white/90', 'dark:bg-black/90', 'backdrop-blur-md', 'border-b', 'border-slate-200', 'dark:border-white/10', 'shadow-sm');
                 } else {
                     navbar.classList.add('py-8', 'bg-transparent');
-                    navbar.classList.remove('py-4', 'bg-white/90', 'dark:bg-black/90', 'backdrop-blur-md', 'border-b', 'border-slate-200', 'dark:border-white/10', 'shadow-sm', 'dark:shadow-none');
+                    navbar.classList.remove('py-4', 'bg-white/90', 'dark:bg-black/90', 'backdrop-blur-md', 'border-b', 'border-slate-200', 'dark:border-white/10', 'shadow-sm');
                 }
             });
-            
-            // Theme toggler
-            const themeToggleBtn = document.getElementById('theme-toggle');
-            const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-            const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-            const themeToggleSystemIcon = document.getElementById('theme-toggle-system-icon');
-            const themeToggleLabel = document.getElementById('theme-toggle-label');
 
-            const THEME_KEY = 'vh_theme_preference'; // 'system' | 'light' | 'dark'
+            // --- Theme Toggler (Light / Dark only) ---
+            const themeToggleBtn   = document.getElementById('theme-toggle');
+            const iconMoon         = document.getElementById('theme-icon-moon');
+            const iconSun          = document.getElementById('theme-icon-sun');
+            const THEME_KEY        = 'vh_theme_preference';
 
-            function getSystemTheme() {
-                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            function isDarkMode() {
+                return document.documentElement.classList.contains('dark');
+            }
+            function applyTheme(dark) {
+                document.documentElement.classList.toggle('dark', dark);
+                try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch(_) {}
+                // Show moon when light (click → go dark), sun when dark (click → go light)
+                iconMoon.classList.toggle('hidden', dark);
+                iconSun.classList.toggle('hidden', !dark);
             }
 
-            function getSavedThemePreference() {
-                try {
-                    const pref = localStorage.getItem(THEME_KEY);
-                    if (pref === 'system' || pref === 'light' || pref === 'dark') return pref;
-                    const legacy = localStorage.getItem('theme');
-                    if (legacy === 'light' || legacy === 'dark') return legacy;
-                } catch (e) {}
-                return 'system';
-            }
+            // Init icons from current state
+            applyTheme(isDarkMode());
 
-            function saveThemePreference(pref) {
-                try {
-                    localStorage.setItem(THEME_KEY, pref);
-                } catch (e) {}
-            }
-
-            function applyTheme(pref) {
-                const actual = pref === 'system' ? getSystemTheme() : pref;
-                document.documentElement.classList.toggle('dark', actual === 'dark');
-                if (themeToggleLabel) themeToggleLabel.textContent = pref.charAt(0).toUpperCase() + pref.slice(1);
-            }
-
-            function cycleThemePreference(pref) {
-                if (pref === 'system') return 'light';
-                if (pref === 'light') return 'dark';
-                return 'system';
-            }
-
-            function updateThemeIcons() {
-                const pref = getSavedThemePreference();
-                const actualIsDark = document.documentElement.classList.contains('dark');
-
-                // System icon shows only when user preference is system
-                if (themeToggleSystemIcon) themeToggleSystemIcon.classList.toggle('hidden', pref !== 'system');
-
-                // When in system mode, show sun/moon based on actual theme
-                const showLight = pref !== 'system' ? pref === 'dark' : actualIsDark;
-                const showDark = pref !== 'system' ? pref === 'light' : !actualIsDark;
-
-                themeToggleLightIcon.classList.toggle('hidden', !showLight);
-                themeToggleDarkIcon.classList.toggle('hidden', !showDark);
-            }
-
-            let pref = getSavedThemePreference();
-            applyTheme(pref);
-            updateThemeIcons();
-
-            themeToggleBtn.addEventListener('click', function() {
-                pref = cycleThemePreference(pref);
-                saveThemePreference(pref);
-                applyTheme(pref);
-                updateThemeIcons();
-            });
-
-            // If device theme changes while preference is system, re-apply
-            window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener('change', () => {
-                if (getSavedThemePreference() === 'system') {
-                    applyTheme('system');
-                    updateThemeIcons();
-                }
+            themeToggleBtn.addEventListener('click', function () {
+                applyTheme(!isDarkMode());
             });
         });
     </script>
 
     <nav id="smart-navbar" class="fixed top-0 w-full z-50 transition-all duration-500 ease-in-out py-8 bg-transparent px-6 md:px-12 flex justify-between items-center">
         
-        <a href="index.php" class="flex items-center gap-3 group">
-            <svg class="w-6 h-6 transform group-hover:rotate-90 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            <span class="font-black text-xl tracking-tighter uppercase">VOTE.HUB</span>
+        <a href="index.php" class="flex items-center gap-2 group">
+            <img src="/spk/LOGOSPK.png" alt="VOTE.HUB Logo"
+                 style="height:96px; width:auto; object-fit:contain;
+                        transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), filter 0.3s ease;"
+                 class="group-hover:scale-110"
+                 onerror="this.style.display='none'">
         </a>
 
         <div class="hidden md:flex items-center gap-10 font-bold text-[10px] text-slate-500 dark:text-slate-300 uppercase tracking-[0.2em]">
-            <a href="index.php" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors">Beranda</a>
-            <a href="panduan.php" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors">Cara Kerja</a>
+            <a href="index.php"   class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors"><?php echo __t('nav_home'); ?></a>
+            <a href="panduan.php" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors"><?php echo __t('nav_how_it_works'); ?></a>
             <div class="flex items-center gap-2 text-brand-500 dark:text-brand-400 ml-4 border-l border-slate-300 dark:border-white/20 pl-6">
                 <span class="w-1.5 h-1.5 bg-brand-500 dark:bg-brand-400 rounded-full animate-pulse"></span>
-                NODE AKTIF
+                <?php echo __t('nav_node_active'); ?>
             </div>
         </div>
 
-        <div class="flex items-center gap-4">
-            <button id="theme-toggle" type="button" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none rounded-lg text-sm px-3 py-2.5 transition-colors flex items-center gap-2">
-                <span id="theme-toggle-label" class="text-[10px] font-bold tracking-[0.2em] uppercase text-slate-500 dark:text-slate-300">System</span>
-                <svg id="theme-toggle-system-icon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M3 4a2 2 0 012-2h10a2 2 0 012 2v7a2 2 0 01-2 2H9.414l-2.707 2.707A1 1 0 015 15.293V13a2 2 0 01-2-2V4zm2 0h10v7H8.586L7 12.586V11H5V4z" clip-rule="evenodd"></path></svg>
-                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+        <div class="flex items-center gap-3">
+            <!-- Language Switcher -->
+            <div class="flex items-center gap-1 p-1 rounded-full border border-slate-200 dark:border-white/10 bg-white/50 dark:bg-white/5 backdrop-blur-sm">
+                <a href="?lang=id" class="lang-pill <?php echo current_lang() === 'id' ? 'lang-pill-active' : 'lang-pill-inactive'; ?>">
+                    <span>🇮🇩</span> ID
+                </a>
+                <a href="?lang=en" class="lang-pill <?php echo current_lang() === 'en' ? 'lang-pill-active' : 'lang-pill-inactive'; ?>">
+                    <span>🇬🇧</span> EN
+                </a>
+            </div>
+
+            <!-- Theme Toggle (Light / Dark) -->
+            <button id="theme-toggle" type="button"
+                title="Toggle theme"
+                class="w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 dark:hover:border-blue-400 dark:hover:text-blue-400 transition-all">
+                <!-- Moon: shown in light mode (click to go dark) -->
+                <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+                <!-- Sun: shown in dark mode (click to go light) -->
+                <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+                </svg>
             </button>
+
             <a href="login.php" class="border border-slate-900 dark:border-white px-6 py-3 font-bold text-[10px] tracking-[0.2em] uppercase hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors duration-300">
-                Akses Panel
+                <?php echo __t('nav_access_panel'); ?>
             </a>
         </div>
     </nav>
+
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/spk/sw.js').catch(() => {});
+    });
+}
+</script>

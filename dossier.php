@@ -59,31 +59,31 @@ $kandidats = $stmt_kandidat->fetchAll();
 require_once 'header2.php'; 
 ?>
 
-<main class="min-h-screen bg-dot-pattern pb-32 relative">
+<main class="min-h-screen bg-dot-pattern dark:bg-slate-950 pb-32 relative transition-colors duration-500">
 
-    <nav class="border-b border-slate-200 bg-white/80 backdrop-blur-md sticky top-0 z-40 shadow-sm">
+    <nav class="border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-[73px] z-40 shadow-sm transition-colors duration-500">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <div class="flex items-center gap-4">
-                <a href="ballot.php" class="text-slate-400 hover:text-blue-600 transition-colors">
+                <a href="ballot.php" class="text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                 </a>
-                <div class="w-px h-6 bg-slate-200 mx-2"></div>
-                <h1 class="font-oswald text-xl uppercase tracking-widest text-slate-800">Room <span class="text-blue-600 italic">#<?php echo $event['id']; ?></span></h1>
+                <div class="w-px h-6 bg-slate-200 dark:bg-white/10 mx-2"></div>
+                <h1 class="font-oswald text-xl uppercase tracking-widest text-slate-800 dark:text-white transition-colors duration-500">Room <span class="text-blue-600 dark:text-blue-400 italic">#<?php echo $event['id']; ?></span></h1>
             </div>
-            <div class="font-mono text-[10px] text-blue-600 uppercase tracking-[0.3em] font-bold flex items-center gap-2">
+            <div class="font-mono text-[10px] text-blue-600 dark:text-blue-400 uppercase tracking-[0.3em] font-bold flex items-center gap-2">
                 <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
                 Secure Viewing
             </div>
         </div>
     </nav>
 
-    <section class="relative pt-20 pb-16 px-8 overflow-hidden border-b border-slate-200 bg-white/50 backdrop-blur-sm">
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[400px] bg-blue-50/50 rounded-full blur-[100px] -z-10"></div>
+    <section class="relative pt-20 pb-16 px-8 overflow-hidden border-b border-slate-200 dark:border-white/10 bg-white/50 dark:bg-slate-900/30 backdrop-blur-sm transition-colors duration-500">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[400px] bg-blue-50/50 dark:bg-blue-900/10 rounded-full blur-[100px] -z-10"></div>
         <div class="max-w-5xl mx-auto text-center reveal-pop">
-            <h1 class="text-slate-900 font-oswald text-5xl md:text-7xl uppercase tracking-tighter leading-[0.9] mb-8">
+            <h1 class="text-slate-900 dark:text-white font-oswald text-5xl md:text-7xl uppercase tracking-tighter leading-[0.9] mb-8 transition-colors duration-500">
                 <?php echo htmlspecialchars($event['judul_sesi']); ?>
             </h1>
-            <p class="text-slate-600 text-lg md:text-xl font-light max-w-3xl mx-auto leading-relaxed">
+            <p class="text-slate-600 dark:text-slate-300 text-lg md:text-xl font-light max-w-3xl mx-auto leading-relaxed transition-colors duration-500">
                 <?php echo nl2br(htmlspecialchars($event['deskripsi_cerita'])); ?>
             </p>
         </div>
@@ -92,11 +92,11 @@ require_once 'header2.php';
     <section class="max-w-7xl mx-auto px-8 pt-20">
         
         <div class="flex items-center gap-8 mb-16 reveal-pop">
-            <h2 class="text-slate-900 font-oswald text-4xl uppercase tracking-tighter whitespace-nowrap">
-                Active Contenders
+            <h2 class="text-slate-900 dark:text-white font-oswald text-4xl uppercase tracking-tighter whitespace-nowrap transition-colors duration-500">
+                <?php echo current_lang() === 'id' ? 'Kontestan Aktif' : 'Active Contenders'; ?>
             </h2>
-            <div class="flex-grow h-px bg-slate-200"></div>
-            <span class="font-mono text-[10px] text-slate-400 uppercase tracking-[0.4em]">
+            <div class="flex-grow h-px bg-slate-200 dark:bg-white/10 transition-colors duration-500"></div>
+            <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-[0.4em] transition-colors duration-500">
                 <?php echo count($kandidats); ?> Nodes Found
             </span>
         </div>
@@ -105,7 +105,7 @@ require_once 'header2.php';
             <?php if (count($kandidats) > 0): ?>
                 <?php foreach ($kandidats as $index => $kan): ?>
 
-                <div class="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-xl hover:shadow-2xl hover:border-blue-300 transition-all duration-500 flex flex-col h-full reveal-below">
+                <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 rounded-[2.5rem] p-8 shadow-xl hover:shadow-2xl hover:border-blue-300 dark:hover:border-blue-500/40 transition-all duration-500 flex flex-col h-full reveal-below">
                     
                     <div class="flex justify-between items-start mb-6">
                         <div class="w-24 h-24 rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-slate-100 shrink-0">
@@ -125,7 +125,7 @@ require_once 'header2.php';
                     </div>
 
                     <div class="mb-6">
-                        <h3 class="text-slate-900 font-oswald text-3xl uppercase tracking-tighter leading-tight mb-2">
+                        <h3 class="text-slate-900 dark:text-white font-oswald text-3xl uppercase tracking-tighter leading-tight mb-2 transition-colors duration-500">
                             <?php echo htmlspecialchars($kan['nama_kandidat']); ?>
                         </h3>
                         <p class="font-mono text-[10px] text-blue-600 font-bold uppercase tracking-widest bg-blue-50 inline-block px-3 py-1 rounded-md line-clamp-1">
@@ -143,12 +143,12 @@ require_once 'header2.php';
                             onclick="openFullDossier('<?php echo $kan['id']; ?>', '<?php echo addslashes($kan['nama_kandidat']); ?>', '<?php echo addslashes($kan['tagline']); ?>')" 
                             class="w-full py-4 rounded-2xl border-2 border-blue-100 text-blue-600 font-bold text-[10px] uppercase tracking-[0.4em] hover:bg-blue-50 transition-all flex justify-center items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
-                            Eksplorasi Data
+                            <?php echo current_lang() === 'id' ? 'Eksplorasi Data' : 'Explore Data'; ?>
                         </button>
 
                         <button type="button" onclick="openImpressionModal(<?php echo $kan['id']; ?>, '<?php echo addslashes($kan['nama_kandidat']); ?>')" 
                             class="w-full py-4 bg-blue-600 text-white rounded-xl font-bold font-mono text-[10px] uppercase tracking-widest hover:bg-blue-500 transition-all">
-                            Pilih Kandidat
+                            <?php echo current_lang() === 'id' ? 'Pilih Kandidat' : 'Select Candidate'; ?>
                         </button>
                     </div>
 
